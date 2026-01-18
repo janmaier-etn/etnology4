@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyperpersonalizace - Cinema Loop</title>
+    <style>
+        /* ========================================
+           ZÁKLADNÍ NASTAVENÍ A FONTY
+           ========================================
+        */
+        @font-face {
+            font-family: 'Montserrat';
+            src: local('Montserrat'), url('Montserrat.woff2') format('woff2');
+            font-weight: 400 900;
+            font-display: swap;
+        }
+
+        :root {
+            --bg-color: #030419;
+            --text-color: #ffffff;
+            --accent-color: #e0e0e0;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            background: radial-gradient(circle at center, #0e1230 0%, #030419 100%);
+            color: var(--text-color);
+            font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: none; 
+        }
+
+        #stage {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* ========================================
+           TYPOGRAFIE
+           ========================================
+        */
+        h1 {
+            font-weight: 800;
+            font-size: clamp(2rem, 5.5vw, 6.5rem); 
+            line-height: 1.2;
+            margin: 0;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        p.subtitle {
+            font-weight: 400;
+            font-size: clamp(1.5rem, 3vw, 4rem);
+            margin-top: 1rem;
+            opacity: 0.8;
+        }
+
+        /* ========================================
+           SCÉNY A ANIMACE (REWIND EFEKT)
+           ========================================
+        */
+        .scene {
+            position: absolute;
+            width: 100%; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+
+            /* STAV: ODCHOD (VÝCHOZÍ) */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(60px) scale(0.95); 
+
+            /* ANIMACE ODCHODU */
+            transition: 
+                opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 1.5s cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 0s linear 1.5s; 
+        }
+
+        .scene.active {
+            /* STAV: PŘÍCHOD (AKTIVNÍ) */
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+
+            /* ANIMACE PŘÍCHODU */
+            transition: 
+                opacity 1.5s cubic-bezier(0, 0.55, 0.45, 1),
+                transform 1.5s cubic-bezier(0, 0.55, 0.45, 1),
+                visibility 0s linear 0s;
+        }
+
+        .fixed-left h1 {
+            width: 70vw;        
+            margin: 0 auto;     
+            text-align: left;   
+        }
+
+        .dynamic-text {
+            display: inline-block;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .dynamic-text.changing {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        /* ========================================
+           LOGO - STATICKÉ
+           ========================================
+        */
+        #final-logo {
+            position: absolute; 
+            bottom: 5vh;        
+            left: 50%;          
+            transform: translateX(-50%); 
+            max-width: 420px;
+            width: 30vw;
+            height: auto;
+            z-index: 10;
+        }
+
+        /* ========================================
+           BRAND BUBBLES (NOVÉ)
+           ========================================
+        */
+        /* Bublina vpravo nahoře */
+        #brand-bubble-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 25vw; 
+            max-width: 350px; 
+            height: auto;
+            /* Posune střed obrázku do pravého horního rohu */
+            transform: translate(20%, -70%); 
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Bublina vlevo dole */
+        #brand-bubble-left {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 25vw; /* Stejná velikost pro konzistenci */
+            max-width: 350px;
+            height: auto;
+            /* Posune střed obrázku do levého dolního rohu */
+            transform: translate(10%, 80%);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="stage">
+        
+        <img id="brand-bubble-right" src="1.png" alt="Brand Bubble Right" onerror="this.style.display='none'">
+
+        <img id="brand-bubble-left" src="2.png" alt="Brand Bubble Left" onerror="this.style.display='none'">
+
+        <img id="final-logo" src="0.png" alt="Logo" onerror="this.style.display='none'">
+
+        <div id="scene-1" class="scene fixed-left">
+            <h1>
+                <span style="font-weight: 300;">Vážený pane,</span> <span id="surname-display" class="dynamic-text">Novák</span>
+            </h1>
+        </div>
+        <div id="scene-2" class="scene">
+            <h1>Tohle už dávno nestačí</h1>
+        </div>
+        <div id="scene-3" class="scene fixed-left">
+            <h1>
+                <span style="font-weight: 300;">Dobrý den,</span> <span id="firstname-display" class="dynamic-text">Honzo</span>
+            </h1>
+        </div>
+        <div id="scene-4" class="scene">
+            <h1>Hyperpersonalizace</h1>
+            <p class="subtitle">Vážený {name_surname} dávno nestačí</p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * DATA
+         */
+        const SURNAMES = [
+            "Jan Novák", "Petr Svoboda", "Pavel Dvořák", "Jiří Černý", "Martin Procházka",
+            "Tomáš Kučera", "Lukáš Veselý", "Jaroslav Horák", "Marek Němec", "David Pokorný",
+            "Jakub Marek", "Michal Pospíšil", "František Hájek", "Zdeněk Jelínek", "Václav Král",
+            "Milan Růžička", "Karel Beneš", "Adam Fiala", "Filip Sedláček", "Ondřej Šimek"
+        ];
+
+        const FIRSTNAMES = [
+            "Honzo", "Petře", "Jano", "Evo", 
+            "Jakube", "Lenko", "Michale", "Lucie", 
+            "Tomáši", "Kateřino", "Davide", "Anno"
+        ];
+
+        let timeouts = [];
+        let intervals = [];
+        let wakeLock = null;
+        
+        const scenes = [
+            document.getElementById('scene-1'),
+            document.getElementById('scene-2'),
+            document.getElementById('scene-3'),
+            document.getElementById('scene-4')
+        ];
+        
+        const elSurname = document.getElementById('surname-display');
+        const elFirstname = document.getElementById('firstname-display');
+
+        function startLoop() {
+            resetState();
+            
+            // === 0s: SCÉNA 1 START ===
+            activateScene(0);
+            startTextCycling(elSurname, SURNAMES);
+
+            // --- 9s: SCÉNA 1 STOP ---
+            // Následuje 2s mezera
+            scheduleAction(() => { 
+                stopTextCycling(); 
+                hideAllScenes(); 
+            }, 9000);
+
+            // === 11s: SCÉNA 2 START ===
+            scheduleAction(() => { 
+                activateScene(1); 
+            }, 11000);
+
+            // --- 15.5s: SCÉNA 2 STOP ---
+            // Následuje 2s mezera
+            scheduleAction(() => { 
+                hideAllScenes(); 
+            }, 15500);
+
+            // === 17.5s: SCÉNA 3 START ===
+            scheduleAction(() => { 
+                activateScene(2); 
+                startTextCycling(elFirstname, FIRSTNAMES); 
+            }, 17500);
+
+            // --- 26.5s: SCÉNA 3 STOP ---
+            // Následuje 2s mezera
+            scheduleAction(() => { 
+                stopTextCycling(); 
+                hideAllScenes(); 
+            }, 26500);
+
+            // === 28.5s: SCÉNA 4 START ===
+            scheduleAction(() => { 
+                activateScene(3); 
+            }, 28500);
+
+            // --- 38.0s: SCÉNA 4 STOP (NOVÉ) ---
+            // Zde přidáváme explicitní fade-out pro poslední scénu
+            scheduleAction(() => {
+                hideAllScenes();
+            }, 38000);
+
+            // --- 40.0s: RESTART (NOVÉ) ---
+            // Restart posunut o 2s, aby byla tma
+            scheduleAction(() => { 
+                startLoop(); 
+            }, 40000);
+        }
+
+        function scheduleAction(fn, delay) {
+            let t = setTimeout(fn, delay);
+            timeouts.push(t);
+        }
+
+        function activateScene(index) {
+            scenes.forEach((s, i) => {
+                s.classList.toggle('active', i === index);
+            });
+        }
+
+        function hideAllScenes() {
+            scenes.forEach(s => s.classList.remove('active'));
+        }
+
+        function resetState() {
+            timeouts.forEach(id => clearTimeout(id));
+            timeouts = [];
+            stopTextCycling();
+            hideAllScenes();
+            document.body.offsetHeight; 
+        }
+
+        // ==========================================
+        // SHUFFLE BAG LOGIKA
+        // ==========================================
+        function shuffleArray(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function startTextCycling(element, sourceDataArray) {
+            let currentQueue = [];
+
+            function getNextItem() {
+                if (currentQueue.length === 0) {
+                    currentQueue = [...sourceDataArray]; 
+                    shuffleArray(currentQueue);
+                }
+                return currentQueue.pop(); 
+            }
+
+            element.innerText = getNextItem();
+
+            let intervalId = setInterval(() => {
+                element.classList.add('changing');
+                setTimeout(() => {
+                    element.innerText = getNextItem();
+                    element.classList.remove('changing');
+                }, 500); 
+            }, 1500); 
+
+            intervals.push(intervalId);
+        }
+
+        function stopTextCycling() {
+            intervals.forEach(id => clearInterval(id));
+            intervals = [];
+        }
+
+        // ==========================================
+        // WAKE LOCK
+        // ==========================================
+        async function requestWakeLock() {
+            if ('wakeLock' in navigator) {
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    console.log('Wake Lock is active');
+                } catch (err) {
+                    console.error(`Wake Lock failed: ${err.name}, ${err.message}`);
+                }
+            }
+        }
+
+        document.addEventListener('visibilitychange', async () => {
+            if (wakeLock !== null && document.visibilityState === 'visible') {
+                await requestWakeLock();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'r') startLoop();
+            if (e.key.toLowerCase() === 'f') toggleFullscreen();
+        });
+
+        document.addEventListener('click', () => {
+             requestWakeLock();
+        });
+
+        function toggleFullscreen() {
+            requestWakeLock();
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(e => console.log(e));
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            document.body.style.cursor = document.fullscreenElement ? 'none' : 'default';
+        });
+
+        window.onload = startLoop;
+    </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyperpersonalizace - Kino Přítomnost</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Základní nastavení a pozadí */
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #030419; /* Tvá požadovaná barva */
+            background-image: url('pozadi.png'); /* Obrázek ve stejné složce */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif; /* Tvá požadovaný font */
+        }
+
+        .star {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            background-color: white;
+            z-index: 0;
+        }
+
+        /* --- 1. Úvodní modrý text (A long time ago...) --- */
+        .intro {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            animation: intro 6s ease-out 1s;
+            color: rgb(75, 213, 238);
+            font-weight: 400;
+            font-size: 2.5rem; /* Upravena velikost pro čitelnost */
+            opacity: 0;
+            text-align: center;
+            width: 80%;
+            line-height: 1.5;
+        }
+
+        @keyframes intro {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* --- 2. Logo animace (Star Wars style) --- */
+        .logo-container {    
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            animation: logo 9s ease-out 8s; /* Startuje po intro textu */
+            opacity: 0;
+            width: 60%; /* Šířka kontejneru pro logo */
+            text-align: center;
+        }
+
+        .logo-container img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        @keyframes logo {
+            0% {
+                transform: translate(-50%, -50%) scale(20); /* Začíná obrovské (jako za kamerou) */
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1); /* Zastaví se uprostřed */
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(0.05); /* Odletí do dálky */
+                opacity: 0;
+            }
+        }
+
+        /* --- 3. Rolující text (Crawl) --- */
+        #board {
+            font-family: 'Montserrat', sans-serif;
+            transform: perspective(300px) rotateX(25deg);
+            transform-origin: 50% 100%;
+            text-align: justify;
+            position: absolute;
+            margin-left: -12em; /* Vycentrování desky */
+            font-weight: 700;
+            overflow: hidden;
+            font-size: 300%;
+            height: 50em;
+            width: 24em; /* Širší text pro lepší čitelnost */
+            bottom: 0;
+            left: 50%;
+            z-index: 1;
+            color: #FFFF82; /* Klasická žlutá */
+        }
+
+        /* Fade efekt nahoře */
+        #board:after {    
+            position: absolute;
+            content: ' ';
+            bottom: 60%;
+            left: 0;
+            right: 0;
+            top: 0;
+            background: linear-gradient(to bottom, #030419 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        #content {
+            position: absolute;
+            top: 100%;
+            animation: scroll 60s linear 14s; /* Startuje po odletu loga */
+        }
+
+        #title {
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 0.5em;
+            text-transform: uppercase;
+        }
+
+        #subtitle {
+            text-align: center;
+            font-size: 0.8em;
+            margin-bottom: 2em;
+            text-transform: uppercase;
+        }
+        
+        #content p {
+            line-height: 1.5em;
+            margin-bottom: 1.5em;
+        }
+
+        @keyframes scroll {
+            0% { top: 100%; }
+            100% { top: -250%; } /* Dojede až úplně nahoru */
+        }
+
+        /* Responsivita pro menší displeje */
+        @media screen and (max-width: 768px) {
+            #board {
+                font-size: 200%;
+                width: 18em;
+                margin-left: -9em;
+            }
+            .intro {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="intro">
+        Hyperpersonalizace...<br>
+        <span style="font-size: 0.8em;">Vážený {name_surname} dávno nestačí</span>
+    </section>
+
+    <section class="logo-container">
+        <img src="0.png" alt="Logo konference">
+    </section>
+
+    <div id="board">  
+        <div id="content">
+            <p id="title">Epizoda I</p>
+            <p id="subtitle">KINO PŘÍTOMNOST</p>
+            
+            <p>
+                Nastal čas změny. Staré metody marketingu upadají v zapomnění a Galaxií se šíří nová síla – HYPERPERSONALIZACE.
+            </p>
+            <p>
+                Generické e-maily a oslovení "{name_surname}" již nikoho neohromí. Zákazníci očekávají, že jim budeme rozumět dříve, než oni sami pochopí své potřeby.
+            </p>
+            <p>
+                V temných koutech databází se ukrývá klíč k budoucnosti. Společně v Kině Přítomnost odhalíme tajemství, jak proměnit data v zážitky a jak vytvořit pouto, které přetrvá věky...
+            </p>     
+        </div>  
+    </div>
+
+    <script>
+        // JavaScript pro generování hvězd
+        const numStars = 100;
+
+        for (let i = 0; i < numStars; i++) {
+            let star = document.createElement("div");  
+            star.className = "star";
+            var xy = getRandomPosition();
+            star.style.top = xy[0] + 'px';
+            star.style.left = xy[1] + 'px';
+            document.body.append(star);
+        }
+
+        function getRandomPosition() {  
+            var y = window.innerWidth;
+            var x = window.innerHeight;
+            var randomX = Math.floor(Math.random() * x);
+            var randomY = Math.floor(Math.random() * y);
+            return [randomX, randomY];
+        }
+    </script>
+</body>
+</html>

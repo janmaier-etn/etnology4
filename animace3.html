@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Wars Cinema Projection - BIG SCREEN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ZÁKLADNÍ NASTAVENÍ --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #030419;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* --- PROSTŘEDÍ KINA --- */
+        .cinema-environment {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #030419; 
+            background-image: url('pozadi.png'); 
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            perspective: 900px;
+        }
+
+        .cinema-environment::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at center, rgba(0,0,0,0) 0%, rgba(0,0,0,0.9) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* --- OBŘÍ PLÁTNO --- */
+        .movie-screen {
+            position: relative;
+            
+            width: 95vw;
+            /* Trochu jsem ubral maximální výšku, aby plátno nelezlo do loga na malých obrazovkách */
+            max-height: 72vh; 
+            aspect-ratio: 21 / 9;
+            
+            /* Posuneme plátno opticky trochu nahoru, aby bylo místo pro patičku */
+            margin-bottom: 5vh; 
+
+            border: 6px solid transparent;
+            border-radius: 400px; 
+
+            background-image: 
+                linear-gradient(#000, #000), 
+                linear-gradient(to bottom, #6f3d91, #fe0b51); 
+
+            background-origin: padding-box, border-box;
+            background-clip: padding-box, border-box;
+            
+            overflow: hidden;
+            
+            box-shadow: 
+                0 20px 50px rgba(0,0,0,0.9), 
+                inset 0 0 100px rgba(0,0,0,0.9);
+            
+            transform: rotateX(2deg);
+            z-index: 10;
+        }
+
+        /* --- LOGO POD PLÁTNEM (UPRAVENO) --- */
+        .footer-logo {
+            position: absolute; /* Vyjmuto z toku dokumentu */
+            bottom: 2vw;       /* Pevná mezera od spodního okraje okna (zde si to můžete měnit) */
+            left: 50%;
+            transform: translateX(-50%);
+            
+            width: 20svw;        /* Optimální šířka */
+            min-width: 120px;
+            z-index: 20;
+            opacity: 0.9;
+        }
+
+        .footer-logo img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* --- HVĚZDY --- */
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background-color: white;
+            z-index: 0;
+            opacity: 0.7;
+            border-radius: 50%;
+        }
+
+        /* --- INTRO --- */
+        .intro {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10; 
+            animation: intro 6s ease-out 1s forwards;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 2.5vw;
+            opacity: 0;
+            text-align: center;
+            width: 100%;
+        }
+
+        @keyframes intro {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* --- CRAWL TEXT --- */
+        #board {
+            font-family: 'Montserrat', sans-serif;
+            transform: perspective(300px) rotateX(20deg);
+            transform-origin: 50% 100%;
+            text-align: justify;
+            position: absolute;
+            left: 50%;
+            margin-left: -35%; 
+            width: 70%;
+            bottom: 0;
+            height: 100%;
+            font-weight: 700;
+            overflow: hidden;
+            font-size: 4rem; 
+            z-index: 1;
+            color: #FFE81F;
+            text-shadow: 0px 4px 10px rgba(0,0,0,0.8);
+        }
+
+        #board:after {    
+            position: absolute;
+            content: ' ';
+            bottom: 60%; 
+            left: 0; right: 0; top: 0;
+            background: linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        #content {
+            position: absolute;
+            top: 100%;
+            animation: scroll 60s linear infinite; 
+            animation-delay: 8s;
+            width: 100%;
+            text-align: center;
+        }
+
+        #title {
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 0.2em;
+        }
+        
+        #subtitle { 
+            text-align: center; 
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1em;
+        }
+
+        p {
+            line-height: 1.5;
+            margin-bottom: 1.5em;
+        }
+
+        @keyframes scroll {
+            0% { top: 100%; opacity: 1; }
+            95% { opacity: 1; }
+            100% { top: -250%; opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="cinema-environment">
+        
+        <div class="movie-screen" id="projection-screen">
+            
+            <section class="intro">
+                <h1>Hyperpersonalizace</h1><br>
+                <p>Vážený {name_surname} dávno nestačí</p>
+            </section>
+
+            <div id="board">  
+                <div id="content">
+                    <p id="title">Vítejte</p>
+                    <p id="subtitle">na Etnology #4</p>
+                    <br>
+                    <p>Mirku z Kooperativy</p>
+                    <p>Petře z ČEZ</p>
+                    <p>Jano z Alzy</p>
+                    <p>Martine z T-Mobilu</p>
+                    <p>Lucie z O2</p>
+                    <p>Tomáši ze Škody Auto</p>
+                    <p>Evo z České spořitelny</p>
+                    <p>Pavle z Komerční banky</p>
+                    <p>Lenko z Air Bank</p>
+                    <p>Jakube z Mall.cz</p>
+                    <p>Veroniko z Heureka</p>
+                    <p>Ondřeji ze Seznamu</p>
+                    <p>Karolíno z Notina</p>
+                    <p>Radku z Datartu</p>
+                    <p>Kateřino z Vodafone</p>
+                    <p>Michale z IBM</p>
+                    <p>Barboro z Deloitte</p>
+                    <p>Davide z PwC</p>
+                    <p>Nikolo z KPMG</p>
+                    <p>Filipe z Accenture</p>
+                    <p>Honzo z Rohlik.cz</p>
+                    <p>Terezo z Liftaga</p>
+                    <p>Marku z Avastu</p>
+                    <p>Simono z Kiwi.com</p>
+                    <p>Romane z ČSOB</p>
+                    <p>Moniko z Home Creditu</p>
+                    <p>Lukáši z Red Bullu</p>
+                    <p>Ivano z Nestlé</p>
+                    <p>Adame z Amazonu</p>
+                    <p>Kristýno z Google</p>
+                    <p>Daniele z Microsoftu</p>
+                    <p>Aleno z Oraclu</p>
+                    <p>Patriku z SAP</p>
+                    <p>Kláro z Booking.com</p>
+                    <p>Vojtěchu z LinkedInu</p>
+                    <p>Aneto z Uberu</p>
+                    <p>Roberte z Boltu</p>
+                    <p>Zuzano z IKEA</p>
+                    <p>Jiří z Decathlonu</p>
+                    <p>Renato z Lidlu</p>
+                    <p>Stanislave z Kauflandu</p>
+                    <p>Eliško z Tesca</p>
+                    <p>Františku z Penny</p>
+                    <p>Natálie z Rossmannu</p>
+                    <p>Karle z Dr. Maxe</p>
+                    <p>Šárko z Allianz</p>
+                    <p>Igore z Generali</p>
+                    <p>Deniso z AXA</p>
+                    <p>Milane z Monety</p>
+                    <p>Silvie z Raiffeisenbank</p>
+                </div>  
+            </div>
+        </div>
+
+        <div class="footer-logo">
+            <img src="0.png" alt="Logo">
+        </div>
+
+    </div> 
+
+    <script>
+        const numStars = 100;
+        const screen = document.getElementById('projection-screen');
+
+        if (screen) {
+            for (let i = 0; i < numStars; i++) {
+                let star = document.createElement("div");  
+                star.className = "star";
+                var xy = getRandomPosition(screen);
+                star.style.top = xy[0] + 'px';
+                star.style.left = xy[1] + 'px';
+                screen.append(star);
+            }
+        }
+
+        function getRandomPosition(element) {  
+            var y = element.offsetWidth;
+            var x = element.offsetHeight;
+            if (x === 0 || y === 0) return [0, 0];
+            var randomX = Math.floor(Math.random() * x);
+            var randomY = Math.floor(Math.random() * y);
+            return [randomX, randomY];
+        }
+    </script>
+</body>
+</html>

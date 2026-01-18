@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hyperpersonalizace: Vážený {name_surname} dávno nestačí</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #030419; }
+        #canvas-container { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        #ui-layer { position: relative; z-index: 10; text-align: center; font-family: 'Montserrat', sans-serif; color: white; pointer-events: none; width: 100%; }
+        
+        .claim-text { opacity: 0; font-weight: 400; font-size: 2rem; letter-spacing: 2px; }
+        #final-content { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        #final-logo { opacity: 0; max-width: 280px; order: 1; margin-bottom: 30px; transform: translateY(20px); }
+        
+        .main-title { opacity: 0; font-weight: 700; font-size: clamp(2rem, 8vw, 4rem); letter-spacing: 5px; order: 2; margin-bottom: 10px; text-transform: uppercase; transform: translateY(30px); }
+        .sub-title { opacity: 0; font-weight: 400; font-size: 1.2rem; color: #a0a0a0; order: 3; transform: translateY(20px); text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<div id="canvas-container">
+    <canvas id="mainCanvas"></canvas>
+    <div id="ui-layer">
+        <div id="break-text" class="claim-text">TOHLE UŽ NESTAČÍ.</div>
+        <div id="final-content">
+            <img id="final-logo" src="0.png" alt="Logo">
+            <div id="main-title" class="main-title">HYPERPERSONALIZACE</div>
+            <div id="sub-title" class="sub-title">Vážený {name_surname} dávno nestačí.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const dbNames = ["Jan", "Petra", "Martin", "Jana", "Tomáš", "Lucie", "Jakub", "Kateřina", "David", "Anna", "Ondřej", "Tereza", "Filip", "Markéta", "Pavel", "Eva", "Vojtěch", "Barbora", "Roman", "Veronika", "Karel", "Alena", "Patrik", "Monika", "Dominik", "Klára", "Miloš", "Nikola", "Zdeněk", "Simona", "Jaroslav", "Lenka", "Ivan", "František", "Hana", "Emil", "Ivana", "Oldřich", "Radka", "Vladimír", "Michaela", "Antonín", "Zuzana", "Stanislav", "Dagmar", "Libor", "Renata", "Marcel", "Kristýna"];
+    const dbSurnames = ["Novák", "Svobodová", "Dvořák", "Černá", "Procházka", "Kučerová", "Veselý", "Horáková", "Němec", "Pokorná", "Král", "Růžičková", "Beneš", "Fialová", "Sedláček", "Malá", "Kolář", "Navrátilová", "Vaněk", "Jelínková", "Toman", "Zemanová", "Urban", "Blažková", "Konečný", "Šimková", "Bartoš", "Holubová", "Kříž", "Matoušková", "Soukup", "Štěpánková", "Vacek", "Pospíšilová", "Marek", "Hájková", "Dušek", "Pešková", "Mach", "Hrušková", "Beran", "Čechová", "Skála", "Švábová", "Kovář", "Kalivodová", "Knotek", "Fišerová", "Sládek", "Richterová"];
+
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [], animationPhase = 1;
+    let mainTimeline;
+
+    function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width;
+        canvas.height = height;
+    }
+
+    class Particle {
+        constructor(text) {
+            this.text = text.toUpperCase();
+            this.reset();
+        }
+        reset() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.opacity = 0;
+            this.fontSize = 22; 
+            this.vx = (Math.random() - 0.5) * 0.35;
+            this.vy = (Math.random() - 0.5) * 0.35;
+            this.blur = 0;
+        }
+        draw() {
+            ctx.save();
+            ctx.filter = `blur(${this.blur}px)`;
+            ctx.globalAlpha = Math.max(0, this.opacity);
+            ctx.font = `400 ${this.fontSize}px Montserrat`;
+            ctx.fillStyle = "white";
+            ctx.textAlign = "center";
+            ctx.fillText(this.text, this.x, this.y);
+            ctx.restore();
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            if (animationPhase === 4) {
+                this.vx += (width/2 - this.x) * 0.002; 
+                this.vy += (height/2 - this.y) * 0.002;
+                this.vx *= 0.92; 
+                this.vy *= 0.92;
+            }
+        }
+    }
+
+    function startAnimation() {
+        if (mainTimeline) mainTimeline.kill();
+        particles = [];
+        animationPhase = 1;
+        gsap.set(["#break-text", "#final-logo", ".main-title", ".sub-title"], { opacity: 0, y: 30 });
+        resize();
+        
+        particles = dbSurnames.map(s => new Particle(s));
+        mainTimeline = gsap.timeline();
+
+        mainTimeline.to(particles, { opacity: 0.15, duration: 1, stagger: 0.01 });
+        mainTimeline.to(particles, { blur: 10, opacity: 0, duration: 1.5, ease: "power1.in", stagger: { amount: 0.5, from: "random" } }, "+=1.5");
+        
+        mainTimeline.to("#break-text", { opacity: 1, duration: 1, y: 0 });
+        mainTimeline.to("#break-text", { opacity: 0, duration: 0.8, y: -10 }, "+=1.5");
+
+        mainTimeline.call(() => {
+            animationPhase = 3;
+            particles = dbNames.map(n => new Particle(n));
+            particles.forEach(p => {
+                gsap.to(p, { opacity: 0.4, duration: 2.5, ease: "sine.inOut", delay: Math.random() * 1.5 });
+            });
+        });
+        mainTimeline.to({}, {duration: 5});
+        
+        mainTimeline.call(() => { animationPhase = 4; });
+        mainTimeline.to(particles, { 
+            opacity: 0, 
+            blur: 15,
+            duration: 1, 
+            ease: "power3.in",
+            onComplete: () => { particles = []; }
+        });
+        
+        mainTimeline.to(".main-title", { opacity: 1, y: 0, duration: 1.2, ease: "power2.out" }, "+=0.3");
+        mainTimeline.to(".sub-title", { opacity: 1, y: 0, duration: 1, ease: "power2.out" }, "-=0.8");
+        mainTimeline.to("#final-logo", { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }, "-=0.4");
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'f') {
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+            else if (document.exitFullscreen) document.exitFullscreen();
+        }
+        if (e.key.toLowerCase() === 'r') startAnimation();
+    });
+
+    function loop() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('resize', resize);
+    document.fonts.ready.then(() => {
+        startAnimation();
+        loop();
+    });
+</script>
+</body>
+</html>
